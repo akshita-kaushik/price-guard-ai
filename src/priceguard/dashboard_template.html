@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PriceGuard AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  operational and calm: the monthly pricing check before the data owners approve
+   IDEA   a pricing-control board: two markets, the same rising discount, one approved and one not
+   PICTURE the discount lines for Mexico (approved campaign, grey) and Brazil (no approval, red) against the policy line
+   COLOUR and TYPE  Swiss timetable: white/black, signal red for real problems, one grey; Archivo wide 800 + Archivo
+   LAYOUT strict left edge, big numerals, thick rules, the main chart full width under the headline */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f0efec);--sub:light-dark(#52514e,#c3c2b7);
+--mute:light-dark(#8a8984,#8f8e88);--hair:light-dark(#e4e3df,#2b2b29);--soft:light-dark(#f4f3f0,#1a1a19);--red:light-dark(#e4002b,#ff3b55);
+--grey:light-dark(#8f8e88,#7d7c76);--crit:#d03b3b;--ser:#ec835a;--warn:#fab219}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto;border-top:8px solid var(--ink)}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.6vw,50px);line-height:1.05;margin:.2em 0 .35em;text-wrap:balance}
+h2{font-stretch:112%;font-weight:800;font-size:24px;line-height:1.1;margin:0 0 6px}
+.lede{font-size:17px;max-width:72ch;color:var(--sub);margin:0}.meta{font-size:13px;color:var(--mute);margin:0}
+.sec{border-top:3px solid var(--ink);padding-top:18px;margin-top:44px}.note{color:var(--sub);margin:0 0 18px;max-width:74ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--hair);margin-top:26px}
+.kpi{padding:16px 16px 14px 0;border-bottom:1px solid var(--hair)}
+.kpi b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--sub)}.kpi.r b{color:var(--red)}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.ba{display:grid;grid-template-columns:7em minmax(0,1fr) 5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+.ba .tr{height:26px;background:var(--soft)}.ba .fl{height:100%;background:var(--ink)}.ba .fl.r{background:var(--red)}
+.ba .v{text-align:right;font-stretch:112%;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.bars .r{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bars .tr{height:14px;background:var(--soft)}.bars .fl{height:100%;background:var(--ink)}.bars .fl.r{background:var(--red)}.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--hair);border:2px solid var(--hair)}
+@media(max-width:700px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{background:var(--bg);padding:14px 12px}.st .k{font-weight:700;font-size:14px}.st .d{font-size:13px;color:var(--sub);line-height:1.4;margin-top:4px}.st .t{font-size:13px;color:var(--mute);margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;background:var(--hair);border:2px solid var(--hair)}
+.cards div{background:var(--bg);padding:14px}.cards h3{margin:0 0 4px;font-size:16px}.cards p{margin:6px 0 0;font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:13px;color:var(--sub);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--hair);padding:8px;vertical-align:top}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.flow{list-style:none;padding:0;margin:0;counter-reset:s}.flow li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.flow li::before{counter-increment:s;content:counter(s);font-stretch:112%;font-weight:800;font-size:24px;line-height:1}.flow b{display:block}.flow span{color:var(--sub);font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ctrl input{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);flex:1 1 240px}
+input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;opacity:0;z-index:5}
+.scroll{overflow-x:auto}.foot{font-size:13px;color:var(--mute);margin-top:30px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i++;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body><div class="band">
+<p class="meta">PriceGuard AI · monthly pricing check before approval · synthetic data, 52 markets, 12 months</p>
+<h1 id="title"></h1><p class="lede" id="lede"></p><div class="kpis" id="kpis"></div>
+
+<div class="sec"><h2>Same rising discount: one approved, one not</h2>
+<p class="note">Median IOL discount per month. Both markets climb past their policy limit (dashed). Mexico's rise sits inside an approved marketing campaign, so the agent closes it. Brazil's has no approval behind it, so it goes to the market owner.</p>
+<div class="fig" id="story"><svg></svg></div>
+<div class="legend"><span><i style="background:var(--red)"></i>Brazil: no approved campaign, sent to the owner</span><span><i style="background:var(--grey)"></i>Mexico: inside approved campaign CMP-01, closed</span></div></div>
+
+<div class="sec grid2"><div><h2>False alarms before and after the agent</h2><p class="note">Same rules, same data. The only difference is the AI verification step.</p><div id="ba"></div></div>
+<div><h2>Did it still catch the errors?</h2><p class="note">Errors were planted on purpose, so detection is measured, not claimed.</p><div class="bars" id="q"></div></div></div>
+
+<div class="sec"><h2>How the agent decides</h2><p class="note">One example per verdict. Reasons use only numbers the pipeline computed; a guardrail rejects anything else.</p><div class="cards" id="ex"></div></div>
+
+<div class="sec grid2"><div><h2>What the approver sees</h2><p class="note">One brief per market, sent in the Power Automate approval request.</p><div class="cards" id="briefs" style="grid-template-columns:minmax(0,1fr)"></div></div>
+<div><h2>The Power Automate flow</h2><ol class="flow">
+<li><div><b>Trigger</b><span>Monthly schedule, or a new file in the SharePoint or OneDrive folder.</span></div></li>
+<li><div><b>Read the run file</b><span>Excel Online: List rows present in a table (tblMarketSummary).</span></div></li>
+<li><div><b>Approval with AI brief</b><span>Start and wait for an approval; the AI summary is in the request.</span></div></li>
+<li><div><b>Write back</b><span>Approved or Rejected is written to the table with the comment.</span></div></li>
+<li><div><b>Refresh and confirm</b><span>Refresh the Power BI dataset and email the owner a confirmation.</span></div></li>
+<li><div><b>Error handling</b><span>A Scope with run after "has failed" notifies the flow owner.</span></div></li></ol></div></div>
+
+<div class="sec"><h2>One unattended run</h2><p class="note">From six differently formatted regional files to an approval-ready summary.</p><div class="pipe" id="pipe"></div></div>
+
+<div class="sec"><h2>Open exceptions</h2><p class="note">The items that still need a person. Search by market, product or rule.</p>
+<div class="ctrl"><input id="qq" type="search" placeholder="Search market, SKU or rule" aria-label="Search"></div>
+<div class="scroll"><table class="stack" id="queue"><thead><tr><th>Severity</th><th>Market</th><th>SKU</th><th>Month</th><th>Rule</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+<p class="meta" id="qc" style="margin-top:8px"></p></div>
+<p class="foot">Synthetic data generated for this prototype; no real company data. Built by Akshita Kaushik with Python (pandas, Pandera, scikit-learn, LangGraph, FastAPI), Power Query, Power Automate and Power BI.</p>
+</div><div id="tip"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=s=>document.querySelector(s),S=D.s;
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),pct=(n,d=1)=>(n*100).toFixed(d)+'%',fmt=n=>Math.round(n).toLocaleString('en-US');
+const tip=$('#tip'),show=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-260)+'px';tip.style.top=(e.clientY+14)+'px'},hide=()=>tip.style.opacity=0;
+$('#title').textContent=`The AI agent removed ${pct(S.false_alarm_reduction,0)} of false alarms before approval, and closed no real error.`;
+$('#lede').textContent=`${fmt(S.deals)} deals from ${S.markets} markets were checked in ${S.runtime_sec} seconds. Rules raised ${S.flags_total} flags. The agent closed ${S.auto_closed} that sat inside approved marketing campaigns, and sent ${S.open} to market owners for approval. LLM mode: ${S.llm_mode}.`;
+const b=S.before_agent,a=S.after_agent;
+$('#kpis').innerHTML=[[fmt(S.deals),'deals checked, 52 markets'],[S.flags_total,'flags raised by rules'],[S.auto_closed,'closed by the agent (approved campaigns)'],[S.open,'sent to owners for approval',1],[pct(a.precision),'precision after agent'],[pct(a.recall),'of planted errors caught']].map(([v,l,r])=>`<div class="kpi${r?' r':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+$('#ba').innerHTML=[['Rules only',b.false_alarms,''],['With agent',a.false_alarms,'r']].map(([l,v,c])=>`<div class="ba"><span>${l}</span><div class="tr"><div class="fl ${c}" style="width:${v/b.false_alarms*100}%"></div></div><span class="v">${v}</span></div>`).join('')+`<p class="meta" style="margin-top:10px">Precision ${pct(b.precision)} → ${pct(a.precision)} · real errors wrongly closed by the agent: ${S.real_errors_wrongly_closed}.</p>`;
+const lab={currency_mislabel:'Wrong currency',discount_above_policy:'Discount above policy',discount_creep:'Discount creep (trend)',duplicate:'Duplicate',fat_finger_price:'Typing error (×10)',missing_price:'Missing price',negative_quantity:'Negative quantity'};
+$('#q').innerHTML=D.quality.slice().sort((x,y)=>x.recall-y.recall).map(e=>`<div class="r"><span>${lab[e.error_type]||e.error_type} <span class="meta">(${e.caught}/${e.planted})</span></span><div class="tr"><div class="fl${e.recall<1?' r':''}" style="width:${e.recall*100}%"></div></div><span class="v">${pct(e.recall,0)}</span></div>`).join('');
+const vl={explained_by_campaign:'Explained by an approved campaign → closed',likely_error:'Likely error → owner',needs_review:'Unclear → owner'};
+$('#ex').innerHTML=D.examples.map(x=>`<div><h3>${vl[x.verdict]||x.verdict}</h3><span class="meta">${esc(x.market)} · ${esc(x.rule_name)} · ${esc(x.month)} · confidence ${x.confidence}</span><p>${esc(x.reason)}</p></div>`).join('');
+$('#briefs').innerHTML=D.briefs.slice(0,4).map(x=>`<div><h3>${esc(x.market)}</h3><span class="meta">${x.open_exceptions} open · ${x.critical} critical · ${x.auto_closed_by_agent} closed by agent</span><p>${esc(x.ai_summary)}</p></div>`).join('');
+const nm={'1 ingest':'Ingest','2 standardise':'Standardise','3 contract':'Data contract','4 plausibility':'Plausibility','5 ml':'ML','6 ai agent':'AI agent','7 evaluate':'Evaluate','8 publish':'Publish'};
+$('#pipe').innerHTML=D.log.map(l=>`<div class="st"><div class="k">${esc(nm[l.step]||l.step)}</div><div class="d">${esc(l.msg)}</div><div class="t">t = ${l.t_sec}s</div></div>`).join('');
+const SEV={critical:'var(--crit)',serious:'var(--ser)',warning:'var(--warn)'};
+function queue(){const q=$('#qq').value.toLowerCase(),r=D.queue.filter(x=>!q||(x.market+' '+x.sku+' '+x.rule_name).toLowerCase().includes(q));
+$('#queue tbody').innerHTML=r.map(x=>`<tr><td><span class="pill" style="--c:${SEV[x.severity]}">${x.severity}</span></td><td>${esc(x.market)}</td><td>${esc(x.sku)}</td><td>${esc(x.month)}</td><td>${esc(x.rule_name)}</td><td>${esc(x.reason)}</td></tr>`).join('')||'<tr><td colspan="6">Nothing matches.</td></tr>';$('#qc').textContent=`${r.length} of ${D.queue.length} shown (top 40 open)`}
+$('#qq').addEventListener('input',queue);queue();
+const sv=$('#story svg');
+function draw(){const W=sv.clientWidth,H=sv.clientHeight,m={l:48,r:16,t:16,b:30},B=D.story.Brazil,M=D.story.Mexico,mo=B.pts.map(p=>p[0]);
+const all=[...B.pts,...M.pts].map(p=>p[1]).concat([B.policy,M.policy]),lo=Math.max(0,Math.min(...all)-0.03),hi=Math.max(...all)+0.03;
+const X=i=>m.l+(W-m.l-m.r)*i/(mo.length-1),Y=v=>H-m.b-(H-m.t-m.b)*(v-lo)/(hi-lo);let g='';
+for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--hair)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v*100)}%</text>`}
+mo.forEach((x,i)=>{if(W<520&&i%3)return;g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mute)">${new Date(x+'-01').toLocaleString('en',{month:'short'})}</text>`});
+[[B,'var(--red)','Brazil policy'],[M,'var(--grey)','Mexico policy']].forEach(([s,c,l])=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(s.policy)}" y2="${Y(s.policy)}" stroke="${c}" stroke-dasharray="5 4"/><text x="${m.l+6}" y="${Y(s.policy)-5}" font-size="12" fill="${c}">${l} ${Math.round(s.policy*100)}%</text>`});
+[[M,'var(--grey)'],[B,'var(--red)']].forEach(([s,c])=>{g+=`<polyline points="${s.pts.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/>`+s.pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="4" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`).join('')});
+sv.innerHTML=g;sv.onmousemove=e=>{const bx=sv.getBoundingClientRect(),i=Math.max(0,Math.min(mo.length-1,Math.round((e.clientX-bx.left-m.l)/(W-m.l-m.r)*(mo.length-1))));show(e,`<b>${mo[i]}</b><br>Brazil ${pct(B.pts[i][1])} · Mexico ${pct(M.pts[i][1])}`)};sv.onmouseleave=hide}
+new ResizeObserver(draw).observe(sv);
+}
+</script></body></html>

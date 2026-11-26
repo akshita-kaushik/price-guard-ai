@@ -1,0 +1,11 @@
+Exceptions = COUNTROWS ( fact_exceptions )
+Open Exceptions = CALCULATE ( [Exceptions], fact_exceptions[status] = "open" )
+Closed by Agent = CALCULATE ( [Exceptions], fact_exceptions[status] = "auto_closed" )
+Critical Open = CALCULATE ( [Open Exceptions], fact_exceptions[severity] = "critical" )
+Agent Closure Rate % = DIVIDE ( [Closed by Agent], [Exceptions] )
+Deals = COUNTROWS ( fact_deals )
+Exception Rate % = DIVIDE ( [Exceptions], [Deals] )
+Avg Discount % = AVERAGE ( fact_deals[discount] )
+Avg Discount Prev Month % =
+    VAR m = SELECTEDVALUE ( fact_deals[month] )
+    RETURN CALCULATE ( [Avg Discount %], fact_deals[month] = FORMAT ( EDATE ( DATEVALUE ( m & "-01" ), -1 ), "yyyy-MM" ) )

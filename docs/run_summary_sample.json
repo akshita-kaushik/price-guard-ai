@@ -1,0 +1,73 @@
+{
+  "run_id": "20261126-1153",
+  "llm_mode": "offline",
+  "runtime_sec": 7.5,
+  "deals": 29568,
+  "markets": 52,
+  "flags_total": 579,
+  "open": 387,
+  "auto_closed": 192,
+  "critical_open": 60,
+  "before_agent": {
+    "flagged": 579,
+    "true_errors": 377,
+    "false_alarms": 202,
+    "precision": 0.651,
+    "recall": 0.906
+  },
+  "after_agent": {
+    "flagged": 387,
+    "true_errors": 377,
+    "false_alarms": 10,
+    "precision": 0.974,
+    "recall": 0.906
+  },
+  "false_alarm_reduction": 0.95,
+  "campaign_deals_flagged": 157,
+  "campaign_deals_auto_closed": 157,
+  "real_errors_wrongly_closed": 0,
+  "log": [
+    {
+      "step": "1 ingest",
+      "msg": "6 regional files, 29,568 deals",
+      "rows": 29568,
+      "t_sec": 0.9
+    },
+    {
+      "step": "2 standardise",
+      "msg": "one schema, FX to EUR, discount computed",
+      "rows": 29568,
+      "t_sec": 0.97
+    },
+    {
+      "step": "3 contract",
+      "msg": "Pandera data contract: 155 violations",
+      "rows": 155,
+      "t_sec": 1.01
+    },
+    {
+      "step": "4 plausibility",
+      "msg": "policy, corridor and trend rules: 424 flags",
+      "rows": 424,
+      "t_sec": 1.16
+    },
+    {
+      "step": "5 ml",
+      "msg": "Isolation Forest: 0 extra for review",
+      "rows": 0,
+      "t_sec": 2.12
+    },
+    {
+      "step": "6 ai agent",
+      "msg": "424 pricing flags verified (offline): likely_error 229, explained_by_campaign 192, needs_review 3",
+      "rows": 424,
+      "t_sec": 6.93
+    },
+    {
+      "step": "7 evaluate",
+      "msg": "false alarms 202 -> 10 (-95%), precision 65.1% -> 97.4%, recall 90.6%, real errors wrongly closed: 0",
+      "rows": null,
+      "t_sec": 6.94
+    }
+  ]
+}
